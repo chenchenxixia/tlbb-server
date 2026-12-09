@@ -5,6 +5,20 @@ DATA_DIR="$LOCAL_DIR/data"
 MYSQL_ROOT_PASS="${MYSQL_ROOT_PASS:-rt123456}"
 MYSQL_TLBBDB_PASS="${MYSQL_TLBBDB_PASS:-tlbb1234}"
 
+# 镜像构建时已经装好 MySQL，且 entrypoint 已初始化数据目录：
+# 这里只确保 mysqld 在运行，不再重复 rpm 安装和导入 SQL。
+if [ -x /usr/sbin/mysqld ] && [ -d /var/lib/mysql/mysql ]; then
+    echo "MySQL 已预装并初始化，跳过环境安装"
+    if ! pgrep -f "/usr/sbin/mysqld" >/dev/null 2>&1; then
+        nohup /usr/sbin/mysqld --user=mysql >/tmp/mysql.log 2>&1 &
+        for i in $(seq 1 20); do
+            if mysqladmin -uroot -p"${MYSQL_ROOT_PASS}" ping >/dev/null 2>&1; then break; fi
+            sleep 1
+        done
+    fi
+    return 0
+fi
+
 # ========== 创建统一的临时工作目录 ==========
 TEMP_DIR="/tmp/tlbb_install_$$"
 mkdir -p "$TEMP_DIR"

@@ -52,7 +52,9 @@
         └── config_ip/       # LoginInfo.ini / ServerInfo.ini / ShareMemInfo.ini
 ```
 
-**不包含**：`tlbb.tar.gz`、客户端、补丁、真实账号数据。`/var/lib/mysql` 默认是空的，第一次启动时才初始化。
+**不包含**：`tlbb.tar.gz`、客户端、补丁、真实账号数据。
+
+MySQL 5.1.73、ODBC、32 位运行库已经在**构建镜像时预装**。`/var/lib/mysql` 默认是空的，容器首次启动时 entrypoint 只做一次数据目录初始化和 `tlbbdb/web` 导入；之后启动只启动 MySQL，不再安装 RPM、不再重复导入。
 
 ## 快速开始
 
@@ -77,13 +79,13 @@ docker run -it --name tlbb-server \
 
 进入菜单后选 **1. 启动服务端**，脚本会自动：
 
-1. 安装/初始化 MySQL 5.1.73，设置 root 密码
-2. 导入 `tlbbdb.sql` 和 `web.sql`，创建 `tlbb` 数据库用户
-3. 安装 ODBC、32 位运行库
-4. 部署 `/home/billing` 并启动 billing
-5. 解压 `/home/tlbb.tar.gz` 到 `/home/tlbb`
-6. 按 `SERVER_IP` / `GAME_PORT` / `LOGIN_PORT` 写入服务端配置
-7. 启动 ShareMemory、World、Login、Server
+1. 启动已预装的 MySQL 5.1.73（首次启动时 entrypoint 已初始化并导入 `tlbbdb/web`）
+2. 部署 `/home/billing` 并启动 billing
+3. 解压 `/home/tlbb.tar.gz` 到 `/home/tlbb`
+4. 按 `SERVER_IP` / `GAME_PORT` / `LOGIN_PORT` 写入服务端配置
+5. 启动 ShareMemory、World、Login、Server
+
+> 第一次启动如果 `data/mysql` 是空目录，entrypoint 会自动初始化 MySQL 并导入 SQL；如果目录里已有数据库，则直接复用，不会覆盖或重复导入。
 
 ### 3. Docker Compose 方式
 
@@ -136,8 +138,8 @@ docker run -it --rm --network host \
 | `SERVER_IP` | `127.0.0.1` | 写入 `ServerInfo.ini` 的游戏服/登录服地址；局域网联机改成宿主机 IP |
 | `GAME_PORT` | `3731` | 游戏服端口 |
 | `LOGIN_PORT` | `7384` | 登录服端口 |
-| `MYSQL_ROOT_PASS` | `rt123456` | MySQL root 密码，仅首次初始化生效 |
-| `MYSQL_TLBBDB_PASS` | `tlbb1234` | `tlbb` 数据库用户密码，同时写入服务端和 billing 配置 |
+| `MYSQL_ROOT_PASS` | `rt123456` | MySQL root 密码，仅在 `/var/lib/mysql` 首次初始化时生效 |
+| `MYSQL_TLBBDB_PASS` | `tlbb1234` | `tlbb` 数据库用户密码，首次初始化时写库；运行时也写入 billing 配置 |
 | `TZ` | `Asia/Shanghai` | 时区 |
 
 首次启动前可以覆盖默认密码：
@@ -157,9 +159,9 @@ docker run -it --name tlbb-server --network host \
 | 容器路径 | 说明 |
 |---|---|
 | `/home` | 游戏服务端、`tlbb.tar.gz`、billing、备份、SQL 文件 |
-| `/var/lib/mysql` | MySQL 数据目录 |
+| `/var/lib/mysql` | MySQL 数据目录（首次为空时自动初始化并导入 SQL） |
 
-至少挂载这两个目录，否则删容器后数据会丢。
+至少挂载这两个目录，否则删容器后数据会丢。使用空目录挂载时，entrypoint 会自动建库导入；使用已有数据库目录时，entrypoint 直接复用，不重复导入。
 
 - 换端：把新的 `tlbb.tar.gz` 放到 `/home`，菜单选 5，旧 `/home/tlbb` 会自动备份到 `/home/bak/tlbb_YYYYMMDD_NN.tar.gz`。
 - 备份数据库：菜单选 3，输出到 `/home/bak/tlbbdb_YYYYMMDD_NN.sql` 和 `web_...sql`。
@@ -168,6 +170,7 @@ docker run -it --name tlbb-server --network host \
 ## 已知说明
 
 - 基础镜像 CentOS 7 已 EOL；本项目为单机/内网运行环境，不建议直接暴露公网。
+- MySQL/ODBC/32 位库已预装进镜像；首次启动仅初始化数据目录并导入 SQL，后续启动不再执行安装。
 - MySQL 是 5.1.73 老版本，仅在镜像内的 CentOS 7 环境验证。
 - `billing` 是第三方二进制，仓库只做原样打包，未修改其逻辑。
 - 游戏服务端数据 `tlbb.tar.gz` 不随镜像分发，请使用你有权使用的版本。

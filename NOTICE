@@ -1,0 +1,19 @@
+本仓库是个人整合的 Docker 封装，不是任何上游项目的官方发布。
+
+主要来源：
+
+- TLBB-ShellTools — https://github.com/anson338/TLBB-ShellTools
+  天龙服务端一键安装、删档、监听/自动备份脚本及 MySQL/ODBC/Config/lib 资源包。
+  **该仓库未提供 LICENSE 文件，版权归原作者 anson338；本仓库未获得公开再分发授权。**
+
+- billing_go — https://github.com/liuguangw/billing_go
+  billing 登录计费程序，MIT License，Copyright (c) 2018 流光。
+  完整许可证见 THIRD_PARTY_LICENSES.md。
+
+- CentOS 7 / MySQL 5.1.73 / MyODBC 3.51 / unixODBC 等运行环境组件，版权归各自上游。
+
+本仓库新增的是容器化封装、菜单整合、路径适配和文档；上游代码和资源版权不因整合而转移。
+如果你要公开分发本仓库，请先确认已获得 TLBB-ShellTools 作者的许可；若原作者要求，
+请立即删除相关文件并下架镜像。
+
+本仓库不包含《天龙八部》游戏客户端、游戏服务端数据（tlbb.tar.gz）或商业授权文件。

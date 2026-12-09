@@ -1,0 +1,20 @@
+services:
+  tlbb:
+    build: .
+    image: ${TLBB_IMAGE:-chenchenxixi/tlbb-server:latest}
+    container_name: tlbb-server
+    # 游戏服/登录服/MySQL 都在容器内，推荐 host 网络
+    network_mode: host
+    stdin_open: true
+    tty: true
+    volumes:
+      - ./data/home:/home
+      - ./data/mysql:/var/lib/mysql
+    environment:
+      TZ: Asia/Shanghai
+      SERVER_IP: ${SERVER_IP:-127.0.0.1}
+      GAME_PORT: ${GAME_PORT:-3731}
+      LOGIN_PORT: ${LOGIN_PORT:-7384}
+      MYSQL_ROOT_PASS: ${MYSQL_ROOT_PASS:-rt123456}
+      MYSQL_TLBBDB_PASS: ${MYSQL_TLBBDB_PASS:-tlbb1234}
+    command: ["/init/menu.sh"]
